@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { X, Sparkles, BookOpen, Layers, Award, ShieldAlert, Cpu } from 'lucide-react';
+import { X, Award } from 'lucide-react';
 
 interface ResearchModalProps {
   isOpen: boolean;
@@ -118,7 +118,7 @@ export const ResearchModal: React.FC<ResearchModalProps> = ({ isOpen, onClose })
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
               <span className="badge badge-fake">RQ4 Vulnerability</span>
               <strong style={{ fontSize: '0.9rem', color: '#fb7185' }}>
-                The "Diffusion Gap": Complete Inversion of Vision Transformers
+                The &ldquo;Diffusion Gap&rdquo;: Complete Inversion of Vision Transformers
               </strong>
             </div>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.5 }}>

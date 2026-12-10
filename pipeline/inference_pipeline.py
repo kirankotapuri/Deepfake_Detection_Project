@@ -9,8 +9,7 @@ import torch
 from pathlib import Path
 from PIL import Image
 
-from torchvision import transforms
-from preprocessing.dataset_loader import IMAGENET_MEAN, IMAGENET_STD
+from preprocessing.dataset_loader import get_eval_transform
 
 
 def load_model_for_inference(
@@ -41,7 +40,7 @@ def load_model_for_inference(
     else:
         raise ValueError(f"Unknown backbone: {backbone}")
 
-    ckpt = torch.load(classifier_path, map_location=device)
+    ckpt = torch.load(classifier_path, map_location=device, weights_only=True)
     classifier = LinearClassifier(extractor.feature_dim, num_classes=2).to(device)
     classifier.load_state_dict(ckpt["classifier_state"])
     extractor.eval()
@@ -49,13 +48,13 @@ def load_model_for_inference(
     return extractor, classifier
 
 
-def preprocess_image(image_path: str) -> torch.Tensor:
-    """Load and preprocess image for inference."""
-    transform = transforms.Compose([
-        transforms.Resize((224, 224)),
-        transforms.ToTensor(),
-        transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
-    ])
+def preprocess_image(
+    image_path: str,
+    backbone: str = "resnet",
+    image_size: int = 224,
+) -> torch.Tensor:
+    """Load and preprocess image for inference, matching validation transforms."""
+    transform = get_eval_transform(image_size=image_size, backbone=backbone)
     img = Image.open(image_path).convert("RGB")
     return transform(img).unsqueeze(0)
 
@@ -65,6 +64,7 @@ def predict(
     extractor: torch.nn.Module,
     classifier: torch.nn.Module,
     device: torch.device,
+    backbone: str = "resnet",
 ) -> tuple[float, int]:
     """
     Predict fake probability and label for single image.
@@ -74,11 +74,12 @@ def predict(
         extractor: Feature extractor.
         classifier: Linear classifier.
         device: Device.
+        backbone: Backbone name for normalization ('resnet', 'clip', 'dinov2').
 
     Returns:
         (fake_probability, prediction_label) where label 0=real, 1=fake.
     """
-    x = preprocess_image(image_path).to(device)
+    x = preprocess_image(image_path, backbone=backbone).to(device)
     with torch.no_grad():
         features = extractor(x)
         logits = classifier(features)

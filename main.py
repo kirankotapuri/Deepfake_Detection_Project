@@ -67,12 +67,20 @@ from utils.logger import setup_logger
 
 def run_prepare(args) -> None:
     """Phase 1 — Standardize datasets and create 1/4 subsets."""
-    from dataset.standardize_datasets import (
-        standardize_celebdf,
-        standardize_dfdc,
-        standardize_uadfv,
-    )
-    from dataset.prepare_all_datasets import DATASET_CONFIGS, prepare_one
+    try:
+        from dataset.standardize_datasets import (
+            standardize_celebdf,
+            standardize_dfdc,
+            standardize_uadfv,
+        )
+        from dataset.prepare_all_datasets import DATASET_CONFIGS, prepare_one
+    except ModuleNotFoundError as exc:
+        print(
+            f"[ERROR] Dataset preparation modules are missing ({exc}).\n"
+            "Raw datasets (~46 GB) and dataset/ preparation scripts are not bundled in this checkout.\n"
+            "Place prepared real/ and fake/ splits under dataset/<Name>_quarter/{{train,val,test}}."
+        )
+        return
 
     root = Path(getattr(args, "root", None) or "dataset")
     ratio = getattr(args, "ratio", None) or 0.25

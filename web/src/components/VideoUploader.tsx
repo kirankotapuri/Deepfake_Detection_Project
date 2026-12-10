@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { UploadCloud, Film, PlayCircle, AlertCircle, CheckCircle2, ShieldCheck, Zap } from 'lucide-react';
+import { UploadCloud, Film, Zap } from 'lucide-react';
 import { DEMO_SAMPLES, DemoSample } from '../lib/sampleVideos';
 
 interface VideoUploaderProps {
@@ -9,6 +9,7 @@ interface VideoUploaderProps {
   isAnalyzing: boolean;
   analysisProgress: number;
   statusText: string;
+  onCancelAnalysis?: () => void;
 }
 
 export const VideoUploader: React.FC<VideoUploaderProps> = ({
@@ -16,6 +17,7 @@ export const VideoUploader: React.FC<VideoUploaderProps> = ({
   isAnalyzing,
   analysisProgress,
   statusText,
+  onCancelAnalysis,
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -35,7 +37,11 @@ export const VideoUploader: React.FC<VideoUploaderProps> = ({
     setIsDragOver(false);
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const file = e.dataTransfer.files[0];
-      if (file.type.startsWith('video/')) {
+      if (
+        file.type.startsWith('video/') ||
+        file.type.startsWith('image/') ||
+        /\.(mp4|webm|mov|avi|mkv|jpg|jpeg|png|webp|avif)$/i.test(file.name)
+      ) {
         onVideoSelected(file, file.name);
       }
     }
@@ -132,10 +138,13 @@ export const VideoUploader: React.FC<VideoUploaderProps> = ({
 
   return (
     <div className="glass-panel" style={{ padding: '28px', position: 'relative', overflow: 'hidden' }}>
+      <div className="hud-corner-tl" />
+      <div className="hud-corner-br" />
+
       <input
         ref={fileInputRef}
         type="file"
-        accept="video/mp4,video/webm,video/quicktime,video/x-msvideo"
+        accept="video/mp4,video/webm,video/quicktime,video/x-msvideo,video/ogg,image/jpeg,image/png,image/webp,image/avif"
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />
@@ -144,8 +153,8 @@ export const VideoUploader: React.FC<VideoUploaderProps> = ({
         <div style={{
           position: 'absolute',
           inset: 0,
-          background: 'rgba(7, 9, 14, 0.88)',
-          backdropFilter: 'blur(8px)',
+          background: 'rgba(7, 9, 14, 0.92)',
+          backdropFilter: 'blur(10px)',
           zIndex: 30,
           display: 'flex',
           flexDirection: 'column',
@@ -156,10 +165,10 @@ export const VideoUploader: React.FC<VideoUploaderProps> = ({
           <div className="scanline" />
           <div style={{
             position: 'relative',
-            width: 80,
-            height: 80,
+            width: 84,
+            height: 84,
             borderRadius: '50%',
-            border: '2px solid rgba(6, 182, 212, 0.2)',
+            border: '2px solid rgba(0, 242, 254, 0.25)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -170,19 +179,19 @@ export const VideoUploader: React.FC<VideoUploaderProps> = ({
               inset: 0,
               borderRadius: '50%',
               border: '2px solid transparent',
-              borderTopColor: '#06b6d4',
+              borderTopColor: '#00f2fe',
               borderRightColor: '#6366f1',
-              animation: 'radarSpin 1.4s linear infinite',
+              animation: 'radarSpin 1.2s linear infinite',
             }} />
-            <span className="font-mono" style={{ fontSize: '1rem', fontWeight: 700, color: '#38bdf8' }}>
+            <span className="font-mono" style={{ fontSize: '1.1rem', fontWeight: 800, color: '#00f2fe' }}>
               {analysisProgress}%
             </span>
           </div>
 
-          <h3 className="font-display" style={{ fontSize: '1.2rem', marginBottom: 8, textAlign: 'center' }}>
+          <h3 className="font-display gradient-text-cyber" style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: 8, textAlign: 'center' }}>
             Multi-Backbone Neural Forensics Running
           </h3>
-          <p className="font-mono" style={{ fontSize: '0.85rem', color: '#94a3b8', textAlign: 'center', maxWidth: 450 }}>
+          <p className="font-mono" style={{ fontSize: '0.85rem', color: '#94a3b8', textAlign: 'center', maxWidth: 460 }}>
             {statusText}
           </p>
 
@@ -198,11 +207,22 @@ export const VideoUploader: React.FC<VideoUploaderProps> = ({
             <div style={{
               width: `${analysisProgress}%`,
               height: '100%',
-              background: 'linear-gradient(90deg, #4f46e5 0%, #06b6d4 100%)',
+              background: 'linear-gradient(90deg, #4f46e5 0%, #00f2fe 100%)',
               transition: 'width 0.25s ease',
-              boxShadow: '0 0 12px #06b6d4',
+              boxShadow: '0 0 14px #00f2fe',
             }} />
           </div>
+
+          {onCancelAnalysis && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onCancelAnalysis}
+              style={{ marginTop: 18, fontSize: '0.8rem', padding: '6px 14px' }}
+            >
+              Cancel Analysis
+            </button>
+          )}
         </div>
       )}
 
@@ -215,7 +235,7 @@ export const VideoUploader: React.FC<VideoUploaderProps> = ({
         onClick={() => fileInputRef.current?.click()}
         style={{
           border: `2px dashed ${isDragOver ? 'var(--cyber-cyan)' : 'rgba(255, 255, 255, 0.15)'}`,
-          backgroundColor: isDragOver ? 'rgba(6, 182, 212, 0.08)' : 'rgba(15, 23, 42, 0.4)',
+          backgroundColor: isDragOver ? 'rgba(0, 242, 254, 0.08)' : 'rgba(15, 23, 42, 0.4)',
           borderRadius: 14,
           padding: '36px 20px',
           textAlign: 'center',
@@ -229,39 +249,47 @@ export const VideoUploader: React.FC<VideoUploaderProps> = ({
         }}
       >
         <div style={{
-          width: 58,
-          height: 58,
+          width: 60,
+          height: 60,
           borderRadius: '50%',
           backgroundColor: 'rgba(99, 102, 241, 0.15)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#818cf8',
-          boxShadow: '0 0 20px rgba(99, 102, 241, 0.2)',
+          color: '#00f2fe',
+          boxShadow: '0 0 24px rgba(0, 242, 254, 0.25)',
         }}>
-          <UploadCloud size={28} />
+          <UploadCloud size={30} />
         </div>
 
         <div>
-          <h2 className="font-display" style={{ fontSize: '1.2rem', fontWeight: 600, marginBottom: 4 }}>
-            Upload Target Video for Forensic Analysis
+          <h2 className="font-display" style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: 6 }}>
+            Upload Media for Deepfake Forensic Analysis
           </h2>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Drag and drop MP4, WebM, MOV, or AVI video (up to 200MB)
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', maxWidth: 500, margin: '0 auto' }}>
+            Drag and drop target video (MP4, WebM, MOV, AVI) or static portrait photo (JPG, PNG, WebP)
           </p>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 8 }}>
+            <span className="badge badge-cyan" style={{ fontSize: '0.65rem' }}>
+              Videos up to 250MB
+            </span>
+            <span className="badge badge-indigo" style={{ fontSize: '0.65rem' }}>
+              Single Images Supported
+            </span>
+          </div>
         </div>
 
         <button
           type="button"
           className="btn-primary"
-          style={{ marginTop: 6 }}
+          style={{ marginTop: 8 }}
           onClick={(e) => {
             e.stopPropagation();
             fileInputRef.current?.click();
           }}
         >
           <Film size={16} />
-          <span>Browse Video File</span>
+          <span>Browse Media File</span>
         </button>
       </div>
 

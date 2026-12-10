@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ShieldAlert, Cpu, Sparkles, Sliders, ExternalLink, Activity } from 'lucide-react';
+import { ShieldAlert, Cpu, Sparkles, Sliders, Activity } from 'lucide-react';
 import { BackboneType } from '../lib/types';
 import { BACKBONE_REGISTRY } from '../lib/constants';
 

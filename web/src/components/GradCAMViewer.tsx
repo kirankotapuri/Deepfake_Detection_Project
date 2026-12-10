@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Eye, Activity, Radio, Cpu, Sparkles } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { FrameAnalysis } from '../lib/types';
 
 interface GradCAMViewerProps {
@@ -12,18 +12,22 @@ export const GradCAMViewer: React.FC<GradCAMViewerProps> = ({ frame }) => {
   if (!frame) return null;
 
   return (
-    <div className="glass-panel" style={{ padding: '24px' }}>
+    <div className="glass-panel" style={{ padding: '24px', position: 'relative' }}>
+      <div className="hud-corner-tl" />
+      <div className="hud-corner-br" />
+
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{
             width: 34,
             height: 34,
             borderRadius: 8,
-            backgroundColor: 'rgba(244, 63, 94, 0.15)',
+            backgroundColor: 'rgba(255, 8, 68, 0.16)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#fb7185',
+            color: '#ff4e50',
+            boxShadow: '0 0 12px rgba(255, 8, 68, 0.25)',
           }}>
             <Eye size={18} />
           </div>
@@ -93,7 +97,7 @@ export const GradCAMViewer: React.FC<GradCAMViewerProps> = ({ frame }) => {
           border: '1px solid var(--border-subtle)',
           textAlign: 'center',
         }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#fb7185', display: 'block', marginBottom: 8 }}>
+          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#ff4e50', display: 'block', marginBottom: 8 }}>
             2. ResNet50 GradCAM Heatmap
           </span>
           <div style={{
@@ -125,7 +129,7 @@ export const GradCAMViewer: React.FC<GradCAMViewerProps> = ({ frame }) => {
           border: '1px solid var(--border-subtle)',
           textAlign: 'center',
         }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#38bdf8', display: 'block', marginBottom: 8 }}>
+          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#00f2fe', display: 'block', marginBottom: 8 }}>
             3. 2D Fourier Magnitude Spectrum
           </span>
           <div style={{
@@ -163,48 +167,48 @@ export const GradCAMViewer: React.FC<GradCAMViewerProps> = ({ frame }) => {
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: 4 }}>
             <span style={{ color: 'var(--text-muted)' }}>Boundary Seam</span>
-            <span className="font-mono" style={{ fontWeight: 600, color: frame.metrics.boundarySeamScore > 0.4 ? '#fb7185' : '#34d399' }}>
+            <span className="font-mono" style={{ fontWeight: 700, color: frame.metrics.boundarySeamScore > 0.4 ? '#ff4e50' : '#00f5a0' }}>
               {(frame.metrics.boundarySeamScore * 100).toFixed(1)}%
             </span>
           </div>
           <div style={{ height: 4, backgroundColor: 'rgba(255, 255, 255, 0.08)', borderRadius: 2 }}>
-            <div style={{ width: `${frame.metrics.boundarySeamScore * 100}%`, height: '100%', backgroundColor: frame.metrics.boundarySeamScore > 0.4 ? '#f43f5e' : '#10b981' }} />
+            <div style={{ width: `${frame.metrics.boundarySeamScore * 100}%`, height: '100%', backgroundColor: frame.metrics.boundarySeamScore > 0.4 ? '#ff0844' : '#00f5a0' }} />
           </div>
         </div>
 
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: 4 }}>
             <span style={{ color: 'var(--text-muted)' }}>FFT High-Freq Anomaly</span>
-            <span className="font-mono" style={{ fontWeight: 600, color: frame.metrics.fftFrequencyAnomaly > 0.4 ? '#fb7185' : '#34d399' }}>
+            <span className="font-mono" style={{ fontWeight: 700, color: frame.metrics.fftFrequencyAnomaly > 0.4 ? '#ff4e50' : '#00f5a0' }}>
               {(frame.metrics.fftFrequencyAnomaly * 100).toFixed(1)}%
             </span>
           </div>
           <div style={{ height: 4, backgroundColor: 'rgba(255, 255, 255, 0.08)', borderRadius: 2 }}>
-            <div style={{ width: `${frame.metrics.fftFrequencyAnomaly * 100}%`, height: '100%', backgroundColor: frame.metrics.fftFrequencyAnomaly > 0.4 ? '#f43f5e' : '#10b981' }} />
+            <div style={{ width: `${frame.metrics.fftFrequencyAnomaly * 100}%`, height: '100%', backgroundColor: frame.metrics.fftFrequencyAnomaly > 0.4 ? '#ff0844' : '#00f5a0' }} />
           </div>
         </div>
 
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: 4 }}>
             <span style={{ color: 'var(--text-muted)' }}>Chromatic Drift</span>
-            <span className="font-mono" style={{ fontWeight: 600, color: frame.metrics.chromaticInconsistency > 0.4 ? '#fb7185' : '#34d399' }}>
+            <span className="font-mono" style={{ fontWeight: 700, color: frame.metrics.chromaticInconsistency > 0.4 ? '#ff4e50' : '#00f5a0' }}>
               {(frame.metrics.chromaticInconsistency * 100).toFixed(1)}%
             </span>
           </div>
           <div style={{ height: 4, backgroundColor: 'rgba(255, 255, 255, 0.08)', borderRadius: 2 }}>
-            <div style={{ width: `${frame.metrics.chromaticInconsistency * 100}%`, height: '100%', backgroundColor: frame.metrics.chromaticInconsistency > 0.4 ? '#f43f5e' : '#10b981' }} />
+            <div style={{ width: `${frame.metrics.chromaticInconsistency * 100}%`, height: '100%', backgroundColor: frame.metrics.chromaticInconsistency > 0.4 ? '#ff0844' : '#00f5a0' }} />
           </div>
         </div>
 
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: 4 }}>
             <span style={{ color: 'var(--text-muted)' }}>Temporal Jitter</span>
-            <span className="font-mono" style={{ fontWeight: 600, color: frame.metrics.temporalJitter > 0.35 ? '#fb7185' : '#34d399' }}>
+            <span className="font-mono" style={{ fontWeight: 700, color: frame.metrics.temporalJitter > 0.35 ? '#ff4e50' : '#00f5a0' }}>
               {(frame.metrics.temporalJitter * 100).toFixed(1)}%
             </span>
           </div>
           <div style={{ height: 4, backgroundColor: 'rgba(255, 255, 255, 0.08)', borderRadius: 2 }}>
-            <div style={{ width: `${frame.metrics.temporalJitter * 100}%`, height: '100%', backgroundColor: frame.metrics.temporalJitter > 0.35 ? '#f43f5e' : '#10b981' }} />
+            <div style={{ width: `${frame.metrics.temporalJitter * 100}%`, height: '100%', backgroundColor: frame.metrics.temporalJitter > 0.35 ? '#ff0844' : '#00f5a0' }} />
           </div>
         </div>
       </div>

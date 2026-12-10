@@ -49,6 +49,7 @@ export interface VideoAnalysisResult {
   fileName: string;
   fileSize: number;
   duration: number;
+  isImage?: boolean;
   totalFramesAnalyzed: number;
   samplingFps: number;
   overallFakeProbability: number;

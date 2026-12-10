@@ -11,7 +11,6 @@ Improvements over the original linear classifier:
   - Best model is saved based on VALIDATION accuracy (not training).
 """
 
-import os
 from pathlib import Path
 
 import torch

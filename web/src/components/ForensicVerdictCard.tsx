@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ShieldAlert, ShieldCheck, AlertTriangle, FileText, Share2, Layers } from 'lucide-react';
+import { ShieldAlert, ShieldCheck, AlertTriangle, FileText } from 'lucide-react';
 import { VideoAnalysisResult } from '../lib/types';
 import { BACKBONE_REGISTRY } from '../lib/constants';
 
@@ -23,8 +23,8 @@ export const ForensicVerdictCard: React.FC<ForensicVerdictCardProps> = ({
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (result.overallFakeProbability * circumference);
 
-  const verdictColor = isFake ? 'var(--fake-red)' : isReal ? 'var(--real-green)' : 'var(--warning-amber)';
-  const verdictGlow = isFake ? 'var(--fake-red-glow)' : isReal ? 'var(--real-green-glow)' : 'var(--warning-glow)';
+  const verdictColor = isFake ? 'var(--fake-crimson)' : isReal ? 'var(--real-emerald)' : 'var(--warning-gold)';
+  const verdictGlow = isFake ? 'var(--fake-glow)' : isReal ? 'var(--real-glow)' : 'var(--warning-glow)';
 
   return (
     <div
@@ -37,6 +37,9 @@ export const ForensicVerdictCard: React.FC<ForensicVerdictCardProps> = ({
         overflow: 'hidden',
       }}
     >
+      <div className="hud-corner-tl" />
+      <div className="hud-corner-br" />
+
       <div style={{
         display: 'flex',
         alignItems: 'center',
@@ -66,7 +69,7 @@ export const ForensicVerdictCard: React.FC<ForensicVerdictCardProps> = ({
                 cx="80"
                 cy="80"
                 r={radius}
-                stroke={isFake ? 'url(#fakeGradient)' : 'url(#realGradient)'}
+                stroke={isFake ? 'url(#fakeGradient)' : isReal ? 'url(#realGradient)' : 'url(#suspiciousGradient)'}
                 strokeWidth="12"
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeDashoffset}
@@ -76,12 +79,16 @@ export const ForensicVerdictCard: React.FC<ForensicVerdictCardProps> = ({
               />
               <defs>
                 <linearGradient id="fakeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#f43f5e" />
-                  <stop offset="100%" stopColor="#f97316" />
+                  <stop offset="0%" stopColor="#ff0844" />
+                  <stop offset="100%" stopColor="#ff4e50" />
                 </linearGradient>
                 <linearGradient id="realGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#10b981" />
-                  <stop offset="100%" stopColor="#06b6d4" />
+                  <stop offset="0%" stopColor="#00f5a0" />
+                  <stop offset="100%" stopColor="#00d9f5" />
+                </linearGradient>
+                <linearGradient id="suspiciousGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#f7971e" />
+                  <stop offset="100%" stopColor="#ffd200" />
                 </linearGradient>
               </defs>
             </svg>
@@ -116,14 +123,15 @@ export const ForensicVerdictCard: React.FC<ForensicVerdictCardProps> = ({
                 <div style={{
                   padding: '4px 10px',
                   borderRadius: 6,
-                  backgroundColor: 'rgba(244, 63, 94, 0.2)',
-                  border: '1px solid var(--fake-red)',
-                  color: '#fb7185',
+                  backgroundColor: 'rgba(255, 8, 68, 0.16)',
+                  border: '1px solid rgba(255, 8, 68, 0.45)',
+                  color: '#ff4e50',
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 6,
+                  boxShadow: '0 0 12px rgba(255, 8, 68, 0.3)',
                 }}>
                   <ShieldAlert size={14} />
                   <span>DEEPFAKE DETECTED</span>
@@ -133,14 +141,15 @@ export const ForensicVerdictCard: React.FC<ForensicVerdictCardProps> = ({
                 <div style={{
                   padding: '4px 10px',
                   borderRadius: 6,
-                  backgroundColor: 'rgba(16, 185, 129, 0.2)',
-                  border: '1px solid var(--real-green)',
-                  color: '#34d399',
+                  backgroundColor: 'rgba(0, 245, 160, 0.16)',
+                  border: '1px solid rgba(0, 245, 160, 0.45)',
+                  color: '#00f5a0',
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 6,
+                  boxShadow: '0 0 12px rgba(0, 245, 160, 0.3)',
                 }}>
                   <ShieldCheck size={14} />
                   <span>AUTHENTIC MEDIA</span>
@@ -150,14 +159,15 @@ export const ForensicVerdictCard: React.FC<ForensicVerdictCardProps> = ({
                 <div style={{
                   padding: '4px 10px',
                   borderRadius: 6,
-                  backgroundColor: 'rgba(245, 158, 11, 0.2)',
-                  border: '1px solid var(--warning-amber)',
-                  color: '#fbbf24',
+                  backgroundColor: 'rgba(247, 151, 30, 0.16)',
+                  border: '1px solid rgba(247, 151, 30, 0.45)',
+                  color: '#ffd200',
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 6,
+                  boxShadow: '0 0 12px rgba(247, 151, 30, 0.3)',
                 }}>
                   <AlertTriangle size={14} />
                   <span>SUSPICIOUS ANOMALY</span>
@@ -174,14 +184,20 @@ export const ForensicVerdictCard: React.FC<ForensicVerdictCardProps> = ({
               letterSpacing: '-0.02em',
               marginBottom: 6,
             }}>
-              {isFake ? 'Synthesized / Manipulated Video' : isReal ? 'Verified Authentic Camera Capture' : 'Anomalous Facial Patterns Detected'}
+              {isFake
+                ? (result.isImage ? 'Synthesized / Manipulated Image' : 'Synthesized / Manipulated Video')
+                : isReal
+                ? (result.isImage ? 'Verified Authentic Photo Capture' : 'Verified Authentic Camera Capture')
+                : 'Anomalous Facial Patterns Detected'}
             </h2>
 
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0, maxWidth: 480 }}>
-              Analyzed {result.totalFramesAnalyzed} video frames using{' '}
-              <strong style={{ color: '#38bdf8' }}>{BACKBONE_REGISTRY[result.selectedBackbone].name}</strong>.
+              {result.isImage
+                ? 'Analyzed 1 high-resolution facial snapshot using '
+                : `Analyzed ${result.totalFramesAnalyzed} video frames using `}
+              <strong style={{ color: '#00f2fe' }}>{BACKBONE_REGISTRY[result.selectedBackbone].name}</strong>.
               Estimated generator fingerprint matches{' '}
-              <span style={{ color: isFake ? '#fb7185' : '#34d399', fontWeight: 600 }}>
+              <span style={{ color: isFake ? '#ff4e50' : '#00f5a0', fontWeight: 700 }}>
                 {result.suspectedGenerator}
               </span>.
             </p>
@@ -206,25 +222,25 @@ export const ForensicVerdictCard: React.FC<ForensicVerdictCardProps> = ({
           }}>
             <div>
               <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)', display: 'block' }}>Boundary Seam</span>
-              <span className="font-mono" style={{ fontSize: '0.9rem', fontWeight: 600, color: result.summaryMetrics.boundarySeamScore > 0.4 ? '#fb7185' : '#34d399' }}>
+              <span className="font-mono" style={{ fontSize: '0.9rem', fontWeight: 700, color: result.summaryMetrics.boundarySeamScore > 0.4 ? '#ff4e50' : '#00f5a0' }}>
                 {(result.summaryMetrics.boundarySeamScore * 100).toFixed(1)}%
               </span>
             </div>
             <div>
               <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)', display: 'block' }}>Fourier 2D Peak</span>
-              <span className="font-mono" style={{ fontSize: '0.9rem', fontWeight: 600, color: result.summaryMetrics.fftFrequencyAnomaly > 0.4 ? '#fb7185' : '#34d399' }}>
+              <span className="font-mono" style={{ fontSize: '0.9rem', fontWeight: 700, color: result.summaryMetrics.fftFrequencyAnomaly > 0.4 ? '#ff4e50' : '#00f5a0' }}>
                 {(result.summaryMetrics.fftFrequencyAnomaly * 100).toFixed(1)}%
               </span>
             </div>
             <div>
               <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)', display: 'block' }}>Chromatic Shift</span>
-              <span className="font-mono" style={{ fontSize: '0.9rem', fontWeight: 600, color: result.summaryMetrics.chromaticInconsistency > 0.4 ? '#fb7185' : '#34d399' }}>
+              <span className="font-mono" style={{ fontSize: '0.9rem', fontWeight: 700, color: result.summaryMetrics.chromaticInconsistency > 0.4 ? '#ff4e50' : '#00f5a0' }}>
                 {(result.summaryMetrics.chromaticInconsistency * 100).toFixed(1)}%
               </span>
             </div>
             <div>
               <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)', display: 'block' }}>Temporal Jitter</span>
-              <span className="font-mono" style={{ fontSize: '0.9rem', fontWeight: 600, color: result.summaryMetrics.temporalJitter > 0.35 ? '#fb7185' : '#34d399' }}>
+              <span className="font-mono" style={{ fontSize: '0.9rem', fontWeight: 700, color: result.summaryMetrics.temporalJitter > 0.35 ? '#ff4e50' : '#00f5a0' }}>
                 {(result.summaryMetrics.temporalJitter * 100).toFixed(1)}%
               </span>
             </div>

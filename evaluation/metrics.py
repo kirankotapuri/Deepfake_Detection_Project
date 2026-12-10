@@ -83,6 +83,46 @@ def detection_rate_at_fpr(
     return float(tpr[indices[-1]])
 
 
+def aggregate_video_predictions(
+    video_ids: list[str] | np.ndarray,
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    threshold: float = 0.5,
+    agg: str = "mean",
+) -> dict[str, float]:
+    """
+    Aggregate frame-level predictions to video-level and compute metrics.
+
+    Args:
+        video_ids: Video identifier per frame (same length as y_true / y_prob).
+        y_true: Ground-truth binary label per frame (0=real, 1=fake).
+        y_prob: Predicted fake probability per frame.
+        threshold: Decision threshold on aggregated probability.
+        agg: Aggregation method ('mean' or 'median').
+
+    Returns:
+        Dict with video-level accuracy, precision, recall, f1, auc, ap, and num_videos.
+    """
+    if len(video_ids) != len(y_true) or len(y_true) != len(y_prob):
+        raise ValueError("video_ids, y_true, and y_prob must have identical lengths.")
+
+    grouped_true: dict[str, list[int]] = {}
+    grouped_prob: dict[str, list[float]] = {}
+    for vid, yt, yp in zip(video_ids, y_true, y_prob):
+        key = str(vid)
+        grouped_true.setdefault(key, []).append(int(yt))
+        grouped_prob.setdefault(key, []).append(float(yp))
+
+    agg_fn = np.median if agg == "median" else np.mean
+    vid_true = np.array([int(round(np.mean(grouped_true[k]))) for k in grouped_true])
+    vid_prob = np.array([float(agg_fn(grouped_prob[k])) for k in grouped_true])
+    vid_pred = (vid_prob >= threshold).astype(int)
+
+    metrics = compute_all_metrics(vid_true, vid_pred, vid_prob)
+    metrics["num_videos"] = float(len(vid_true))
+    return metrics
+
+
 def print_summary(metrics: dict[str, float], label: str = "") -> None:
     """Print a compact metrics summary line."""
     prefix = f"[{label}] " if label else ""

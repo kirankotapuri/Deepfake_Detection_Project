@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { Play, Pause, Eye, EyeOff, Sliders, Maximize2, ShieldAlert } from 'lucide-react';
+import { Play, Pause, Eye, EyeOff, ShieldAlert } from 'lucide-react';
 import { FrameAnalysis } from '../lib/types';
 
 interface VideoPlayerWithInspectorProps {
@@ -9,6 +9,7 @@ interface VideoPlayerWithInspectorProps {
   activeFrame: FrameAnalysis | null;
   allFrames: FrameAnalysis[];
   onSeekFrame: (frame: FrameAnalysis) => void;
+  isImage?: boolean;
 }
 
 export const VideoPlayerWithInspector: React.FC<VideoPlayerWithInspectorProps> = ({
@@ -16,6 +17,7 @@ export const VideoPlayerWithInspector: React.FC<VideoPlayerWithInspectorProps> =
   activeFrame,
   allFrames,
   onSeekFrame,
+  isImage = false,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -125,12 +127,12 @@ export const VideoPlayerWithInspector: React.FC<VideoPlayerWithInspectorProps> =
         </div>
       </div>
 
-      {/* Main Video & Inspection Canvas Container */}
+      {/* Main Video/Image & Inspection Canvas Container */}
       <div style={{
         position: 'relative',
         width: '100%',
-        backgroundColor: '#05070c',
-        borderRadius: 12,
+        backgroundColor: '#04070e',
+        borderRadius: 14,
         overflow: 'hidden',
         border: '1px solid var(--border-subtle)',
         display: 'flex',
@@ -138,23 +140,39 @@ export const VideoPlayerWithInspector: React.FC<VideoPlayerWithInspectorProps> =
         justifyContent: 'center',
         minHeight: 380,
       }}>
+        <div className="hud-corner-tl" />
+        <div className="hud-corner-br" />
+
         {videoBlobUrl ? (
-          <video
-            ref={videoRef}
-            src={videoBlobUrl}
-            onTimeUpdate={handleTimeUpdate}
-            onEnded={() => setIsPlaying(false)}
-            playsInline
-            style={{
-              width: '100%',
-              maxHeight: 520,
-              objectFit: 'contain',
-              display: 'block',
-            }}
-          />
+          isImage ? (
+            <img
+              src={activeFrame?.dataUrl || videoBlobUrl}
+              alt="Target media inspector"
+              style={{
+                width: '100%',
+                maxHeight: 520,
+                objectFit: 'contain',
+                display: 'block',
+              }}
+            />
+          ) : (
+            <video
+              ref={videoRef}
+              src={videoBlobUrl}
+              onTimeUpdate={handleTimeUpdate}
+              onEnded={() => setIsPlaying(false)}
+              playsInline
+              style={{
+                width: '100%',
+                maxHeight: 520,
+                objectFit: 'contain',
+                display: 'block',
+              }}
+            />
+          )
         ) : (
           <div style={{ color: 'var(--text-dim)', textAlign: 'center', padding: 40 }}>
-            No video loaded. Upload a video file or pick a benchmark sample above.
+            No media loaded. Upload a video file or pick a benchmark sample above.
           </div>
         )}
 
@@ -175,8 +193,8 @@ export const VideoPlayerWithInspector: React.FC<VideoPlayerWithInspectorProps> =
                 top: `${(activeFrame.faceBox.y / (activeFrame.dataUrl ? 480 : 100)) * 100}%`,
                 width: `${(activeFrame.faceBox.width / (activeFrame.dataUrl ? 640 : 100)) * 100}%`,
                 height: `${(activeFrame.faceBox.height / (activeFrame.dataUrl ? 480 : 100)) * 100}%`,
-                border: `2px solid ${activeFrame.isFake ? '#f43f5e' : '#10b981'}`,
-                boxShadow: `0 0 15px ${activeFrame.isFake ? 'rgba(244, 63, 94, 0.4)' : 'rgba(16, 185, 129, 0.4)'}`,
+                border: `2px solid ${activeFrame.isFake ? '#ff0844' : '#00f5a0'}`,
+                boxShadow: `0 0 18px ${activeFrame.isFake ? 'rgba(255, 8, 68, 0.45)' : 'rgba(0, 245, 160, 0.45)'}`,
                 borderRadius: 8,
               }}
             >
@@ -185,18 +203,19 @@ export const VideoPlayerWithInspector: React.FC<VideoPlayerWithInspectorProps> =
                 position: 'absolute',
                 top: -24,
                 left: -2,
-                backgroundColor: activeFrame.isFake ? '#f43f5e' : '#10b981',
-                color: '#ffffff',
+                backgroundColor: activeFrame.isFake ? '#ff0844' : '#00f5a0',
+                color: activeFrame.isFake ? '#ffffff' : '#03060a',
                 fontSize: '0.65rem',
                 fontFamily: 'var(--font-mono)',
-                fontWeight: 700,
-                padding: '2px 6px',
+                fontWeight: 800,
+                padding: '2px 7px',
                 borderRadius: '4px 4px 0 0',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
+                boxShadow: `0 0 10px ${activeFrame.isFake ? 'rgba(255, 8, 68, 0.5)' : 'rgba(0, 245, 160, 0.5)'}`,
               }}>
-                <span>{activeFrame.isFake ? 'FAKE' : 'REAL'}</span>
+                <span>{activeFrame.isFake ? 'DEEPFAKE' : 'AUTHENTIC'}</span>
                 <span>{(activeFrame.fakeProbability * 100).toFixed(0)}%</span>
               </div>
             </div>
@@ -245,10 +264,11 @@ export const VideoPlayerWithInspector: React.FC<VideoPlayerWithInspectorProps> =
               right: 0,
               backgroundColor: 'rgba(0, 0, 0, 0.75)',
               fontSize: '0.6rem',
-              color: '#38bdf8',
+              color: '#00f2fe',
               textAlign: 'center',
               padding: '2px 0',
               fontFamily: 'var(--font-mono)',
+              fontWeight: 600,
             }}>
               224×224 MTCNN Crop
             </div>
@@ -256,31 +276,42 @@ export const VideoPlayerWithInspector: React.FC<VideoPlayerWithInspectorProps> =
         )}
       </div>
 
-      {/* Video Transport Controls */}
+      {/* Media Transport Controls */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         marginTop: 14,
-        padding: '8px 12px',
+        padding: '8px 14px',
         backgroundColor: 'rgba(15, 20, 32, 0.6)',
         borderRadius: 10,
         border: '1px solid var(--border-subtle)',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button
-            id="btn-video-play-pause"
-            className="btn-primary"
-            onClick={togglePlay}
-            style={{ width: 36, height: 36, padding: 0, borderRadius: '50%', justifyContent: 'center' }}
-          >
-            {isPlaying ? <Pause size={16} /> : <Play size={16} style={{ marginLeft: 2 }} />}
-          </button>
+        {isImage ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span className="badge badge-cyan" style={{ fontSize: '0.7rem' }}>
+              Static Photo Mode
+            </span>
+            <span className="font-mono" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              Direct Biometric Tensor Analysis
+            </span>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <button
+              id="btn-video-play-pause"
+              className="btn-primary"
+              onClick={togglePlay}
+              style={{ width: 36, height: 36, padding: 0, borderRadius: '50%', justifyContent: 'center' }}
+            >
+              {isPlaying ? <Pause size={16} /> : <Play size={16} style={{ marginLeft: 2 }} />}
+            </button>
 
-          <span className="font-mono" style={{ fontSize: '0.85rem', color: 'var(--text-main)' }}>
-            {currentTime.toFixed(2)}s
-          </span>
-        </div>
+            <span className="font-mono" style={{ fontSize: '0.85rem', color: 'var(--text-main)' }}>
+              {currentTime.toFixed(2)}s
+            </span>
+          </div>
+        )}
 
         {activeFrame && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

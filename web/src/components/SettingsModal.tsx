@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import { X, Sliders, CheckCircle, RotateCcw, Link2, Sparkles } from 'lucide-react';
-import { AnalysisConfig, BackboneType } from '../lib/types';
-import { BACKBONE_REGISTRY, DEFAULT_CONFIG } from '../lib/constants';
+import { X, Sliders, CheckCircle, RotateCcw, Link2 } from 'lucide-react';
+import { AnalysisConfig } from '../lib/types';
+import { DEFAULT_CONFIG } from '../lib/constants';
 
 interface SettingsModalProps {
   isOpen: boolean;

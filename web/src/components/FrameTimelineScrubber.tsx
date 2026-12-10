@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Clock, Film, AlertCircle } from 'lucide-react';
+import { Film } from 'lucide-react';
 import { FrameAnalysis } from '../lib/types';
 
 interface FrameTimelineScrubberProps {
@@ -55,12 +55,12 @@ export const FrameTimelineScrubber: React.FC<FrameTimelineScrubberProps> = ({
               style={{
                 flex: 1,
                 height: `${heightPercent}%`,
-                backgroundColor: f.isFake ? '#f43f5e' : '#10b981',
+                backgroundColor: f.isFake ? '#ff0844' : '#00f5a0',
                 borderRadius: '3px 3px 0 0',
                 cursor: 'pointer',
-                opacity: isSelected ? 1.0 : 0.6,
+                opacity: isSelected ? 1.0 : 0.65,
                 transform: isSelected ? 'scaleY(1.15)' : 'scaleY(1)',
-                boxShadow: isSelected ? `0 0 10px ${f.isFake ? '#f43f5e' : '#10b981'}` : 'none',
+                boxShadow: isSelected ? `0 0 12px ${f.isFake ? '#ff0844' : '#00f5a0'}` : 'none',
                 transition: 'all 0.15s ease',
               }}
             />
@@ -90,9 +90,9 @@ export const FrameTimelineScrubber: React.FC<FrameTimelineScrubberProps> = ({
                 position: 'relative',
                 cursor: 'pointer',
                 border: isSelected
-                  ? '2px solid #06b6d4'
-                  : `1px solid ${f.isFake ? 'rgba(244, 63, 94, 0.4)' : 'rgba(16, 185, 129, 0.4)'}`,
-                boxShadow: isSelected ? '0 0 16px rgba(6, 182, 212, 0.5)' : 'none',
+                  ? '2px solid #00f2fe'
+                  : `1px solid ${f.isFake ? 'rgba(255, 8, 68, 0.45)' : 'rgba(0, 245, 160, 0.45)'}`,
+                boxShadow: isSelected ? '0 0 16px rgba(0, 242, 254, 0.6)' : 'none',
                 transition: 'all 0.2s ease',
               }}
             >
@@ -108,7 +108,7 @@ export const FrameTimelineScrubber: React.FC<FrameTimelineScrubberProps> = ({
                 bottom: 0,
                 left: 0,
                 right: 0,
-                backgroundColor: 'rgba(0, 0, 0, 0.75)',
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
                 fontSize: '0.6rem',
                 fontFamily: 'var(--font-mono)',
                 textAlign: 'center',
@@ -126,8 +126,8 @@ export const FrameTimelineScrubber: React.FC<FrameTimelineScrubberProps> = ({
                 width: 8,
                 height: 8,
                 borderRadius: '50%',
-                backgroundColor: f.isFake ? '#f43f5e' : '#10b981',
-                boxShadow: `0 0 6px ${f.isFake ? '#f43f5e' : '#10b981'}`,
+                backgroundColor: f.isFake ? '#ff0844' : '#00f5a0',
+                boxShadow: `0 0 6px ${f.isFake ? '#ff0844' : '#00f5a0'}`,
               }} />
             </div>
           );

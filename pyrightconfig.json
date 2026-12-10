@@ -1,0 +1,25 @@
+{
+  "include": [
+    "main.py",
+    "api",
+    "config",
+    "evaluation",
+    "explainability",
+    "models",
+    "pipeline",
+    "preprocessing",
+    "scripts",
+    "tests",
+    "training",
+    "utils"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/__pycache__",
+    "web"
+  ],
+  "extraPaths": [
+    "."
+  ],
+  "pythonVersion": "3.11"
+}

@@ -53,10 +53,9 @@ class ImprovedFusionClassifier(nn.Module):
             nn.ReLU(),
         )
 
-        # Single learnable weight for CLIP
-        # Initialize to 0.65 (favor CLIP based on baseline knowledge)
+        # Single learnable weight for CLIP (logit-space so sigmoid(clip_weight) == 0.65)
         # ResNet weight = 1 - clip_weight automatically
-        self.clip_weight = nn.Parameter(torch.tensor([0.65]))
+        self.clip_weight = nn.Parameter(torch.logit(torch.tensor([0.65])))
 
         # Classifier on fused features
         self.classifier = nn.Sequential(
@@ -133,10 +132,10 @@ class ImprovedFusionWithDINO(nn.Module):
             nn.ReLU(),
         )
 
-        # Initialise weights to reflect baseline knowledge
-        # CLIP=0.60, ResNet=0.30, DINOv2=0.10
+        # Initialise in log-space so softmax(raw_weights) == [0.30, 0.60, 0.10]
+        # (ResNet=0.30, CLIP=0.60, DINOv2=0.10)
         self.raw_weights = nn.Parameter(
-            torch.tensor([0.30, 0.60, 0.10])
+            torch.log(torch.tensor([0.30, 0.60, 0.10]))
         )
 
         self.classifier = nn.Sequential(

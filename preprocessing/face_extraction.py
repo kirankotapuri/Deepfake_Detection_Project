@@ -5,7 +5,6 @@ Detects and crops faces from images using MTCNN (facenet-pytorch).
 Resizes faces to 224x224 for compatibility with pretrained backbones.
 """
 
-import os
 from pathlib import Path
 
 import torch

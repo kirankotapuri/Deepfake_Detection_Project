@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { X, Download, Printer, ShieldAlert, ShieldCheck, CheckCircle2, FileText, Cpu, Layers } from 'lucide-react';
+import { X, Download, Printer, ShieldAlert, ShieldCheck, FileText } from 'lucide-react';
 import { VideoAnalysisResult } from '../lib/types';
 import { BACKBONE_REGISTRY } from '../lib/constants';
 
@@ -90,16 +90,18 @@ export const ReportModal: React.FC<ReportModalProps> = ({ isOpen, onClose, resul
           fontSize: '0.8rem',
         }}>
           <div>
-            <span style={{ color: 'var(--text-dim)', display: 'block' }}>Target Video File</span>
+            <span style={{ color: 'var(--text-dim)', display: 'block' }}>Target Media File</span>
             <strong style={{ color: '#f8fafc' }}>{result.fileName}</strong>
           </div>
           <div>
             <span style={{ color: 'var(--text-dim)', display: 'block' }}>Duration / Frames</span>
-            <strong style={{ color: '#f8fafc' }}>{result.duration}s ({result.totalFramesAnalyzed} frames sampled)</strong>
+            <strong style={{ color: '#f8fafc' }}>
+              {result.isImage ? 'Static Photo (1 tensor crop)' : `${result.duration}s (${result.totalFramesAnalyzed} frames sampled)`}
+            </strong>
           </div>
           <div>
             <span style={{ color: 'var(--text-dim)', display: 'block' }}>Active Backbone</span>
-            <strong style={{ color: '#38bdf8' }}>{BACKBONE_REGISTRY[result.selectedBackbone].name}</strong>
+            <strong style={{ color: '#00f2fe' }}>{BACKBONE_REGISTRY[result.selectedBackbone].name}</strong>
           </div>
           <div>
             <span style={{ color: 'var(--text-dim)', display: 'block' }}>Analysis Timestamp</span>
@@ -111,16 +113,17 @@ export const ReportModal: React.FC<ReportModalProps> = ({ isOpen, onClose, resul
         <div style={{
           padding: '20px',
           borderRadius: 12,
-          backgroundColor: isFake ? 'rgba(244, 63, 94, 0.12)' : 'rgba(16, 185, 129, 0.12)',
-          border: `1px solid ${isFake ? '#f43f5e' : '#10b981'}`,
+          backgroundColor: isFake ? 'rgba(255, 8, 68, 0.14)' : 'rgba(0, 245, 160, 0.14)',
+          border: `1px solid ${isFake ? '#ff0844' : '#00f5a0'}`,
           display: 'flex',
           alignItems: 'center',
           gap: 16,
           marginBottom: 24,
+          boxShadow: `0 0 20px ${isFake ? 'rgba(255, 8, 68, 0.25)' : 'rgba(0, 245, 160, 0.25)'}`,
         }}>
-          {isFake ? <ShieldAlert size={36} color="#f43f5e" /> : <ShieldCheck size={36} color="#10b981" />}
+          {isFake ? <ShieldAlert size={36} color="#ff0844" /> : <ShieldCheck size={36} color="#00f5a0" />}
           <div>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: isFake ? '#fb7185' : '#34d399', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: isFake ? '#ff4e50' : '#00f5a0', textTransform: 'uppercase' }}>
               Final Determination
             </div>
             <h3 className="font-display" style={{ fontSize: '1.5rem', fontWeight: 800, margin: '2px 0 4px 0' }}>
@@ -189,7 +192,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ isOpen, onClose, resul
         }}>
           <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'rgba(15, 23, 42, 0.6)', border: '1px solid var(--border-subtle)' }}>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Boundary Seam Ratio</span>
-            <div className="font-mono" style={{ fontSize: '1.1rem', fontWeight: 700, color: result.summaryMetrics.boundarySeamScore > 0.4 ? '#fb7185' : '#34d399', margin: '4px 0' }}>
+            <div className="font-mono" style={{ fontSize: '1.1rem', fontWeight: 700, color: result.summaryMetrics.boundarySeamScore > 0.4 ? '#ff4e50' : '#00f5a0', margin: '4px 0' }}>
               {(result.summaryMetrics.boundarySeamScore * 100).toFixed(1)}%
             </div>
             <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>
@@ -199,7 +202,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ isOpen, onClose, resul
 
           <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'rgba(15, 23, 42, 0.6)', border: '1px solid var(--border-subtle)' }}>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>2D Fourier Spectrum Peak</span>
-            <div className="font-mono" style={{ fontSize: '1.1rem', fontWeight: 700, color: result.summaryMetrics.fftFrequencyAnomaly > 0.4 ? '#fb7185' : '#34d399', margin: '4px 0' }}>
+            <div className="font-mono" style={{ fontSize: '1.1rem', fontWeight: 700, color: result.summaryMetrics.fftFrequencyAnomaly > 0.4 ? '#ff4e50' : '#00f5a0', margin: '4px 0' }}>
               {(result.summaryMetrics.fftFrequencyAnomaly * 100).toFixed(1)}%
             </div>
             <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>
@@ -209,7 +212,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ isOpen, onClose, resul
 
           <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'rgba(15, 23, 42, 0.6)', border: '1px solid var(--border-subtle)' }}>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Temporal Continuity Index</span>
-            <div className="font-mono" style={{ fontSize: '1.1rem', fontWeight: 700, color: result.summaryMetrics.temporalJitter > 0.35 ? '#fb7185' : '#34d399', margin: '4px 0' }}>
+            <div className="font-mono" style={{ fontSize: '1.1rem', fontWeight: 700, color: result.summaryMetrics.temporalJitter > 0.35 ? '#ff4e50' : '#00f5a0', margin: '4px 0' }}>
               {(result.summaryMetrics.temporalJitter * 100).toFixed(1)}%
             </div>
             <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>

@@ -14,6 +14,8 @@ Augmentation policy (train mode):
 Eval mode uses only Resize + CenterCrop + Normalize.
 """
 
+import io
+import random
 from pathlib import Path
 
 import torch
@@ -22,32 +24,71 @@ from torchvision import transforms
 from PIL import Image
 
 
-# Default normalisation for ImageNet-pretrained models
+# Default normalisation for ImageNet-pretrained models (ResNet50, DINOv2)
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD  = [0.229, 0.224, 0.225]
 
+# OpenAI CLIP normalisation constants (from open_clip)
+CLIP_MEAN = [0.48145466, 0.4578275, 0.40821073]
+CLIP_STD  = [0.26862954, 0.26130258, 0.26130258]
 
-def get_train_transform(image_size: int = 224) -> transforms.Compose:
+
+def get_normalization(backbone: str = "resnet") -> tuple[list[float], list[float]]:
+    """Return (mean, std) normalization constants appropriate for the backbone."""
+    if backbone.lower() == "clip":
+        return CLIP_MEAN, CLIP_STD
+    return IMAGENET_MEAN, IMAGENET_STD
+
+
+class RandomJPEGCompression:
+    """Apply random JPEG re-compression to simulate social-media/DFDC codec artifacts."""
+
+    def __init__(self, quality_range: tuple[int, int] = (45, 95), p: float = 0.3) -> None:
+        self.quality_range = quality_range
+        self.p = p
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        if random.random() >= self.p:
+            return img
+        quality = random.randint(*self.quality_range)
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=quality)
+        buf.seek(0)
+        return Image.open(buf).convert("RGB")
+
+
+def get_train_transform(
+    image_size: int = 224,
+    backbone: str = "resnet",
+    jpeg_aug: bool = True,
+) -> transforms.Compose:
     """Augmented transform for training — increases generalisation."""
-    return transforms.Compose([
+    mean, std = get_normalization(backbone)
+    ops: list = [
         transforms.Resize((image_size + 16, image_size + 16)),
         transforms.RandomResizedCrop(image_size, scale=(0.85, 1.0)),
         transforms.RandomHorizontalFlip(),
         transforms.RandomRotation(degrees=10),
         transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.1),
         transforms.RandomGrayscale(p=0.05),
+    ]
+    if jpeg_aug:
+        ops.append(RandomJPEGCompression(quality_range=(45, 95), p=0.3))
+    ops.extend([
         transforms.ToTensor(),
-        transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
+        transforms.Normalize(mean=mean, std=std),
     ])
+    return transforms.Compose(ops)
 
 
-def get_eval_transform(image_size: int = 224) -> transforms.Compose:
+def get_eval_transform(image_size: int = 224, backbone: str = "resnet") -> transforms.Compose:
     """Deterministic transform for validation / test."""
+    mean, std = get_normalization(backbone)
     return transforms.Compose([
         transforms.Resize((image_size + 16, image_size + 16)),
         transforms.CenterCrop(image_size),
         transforms.ToTensor(),
-        transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
+        transforms.Normalize(mean=mean, std=std),
     ])
 
 
@@ -72,6 +113,7 @@ class DeepfakeDataset(Dataset):
         image_extensions: tuple[str, ...] = (".jpg", ".jpeg", ".png", ".bmp", ".webp"),
         augment: bool = False,
         image_size: int = 224,
+        backbone: str = "resnet",
     ):
         """
         Args:
@@ -81,14 +123,15 @@ class DeepfakeDataset(Dataset):
             image_extensions: Valid image extensions.
             augment: If True and transform is None, use train-time augmentation.
             image_size: Target spatial size (224 is standard for ImageNet models).
+            backbone: Backbone name for normalization ('resnet', 'clip', 'dinov2').
         """
         self.root = Path(root)
         if transform is not None:
             self.transform = transform
         elif augment:
-            self.transform = get_train_transform(image_size)
+            self.transform = get_train_transform(image_size, backbone=backbone)
         else:
-            self.transform = get_eval_transform(image_size)
+            self.transform = get_eval_transform(image_size, backbone=backbone)
 
         self.samples: list[tuple[Path, int]] = []
 

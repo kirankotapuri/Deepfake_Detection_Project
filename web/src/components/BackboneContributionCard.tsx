@@ -113,7 +113,7 @@ export const BackboneContributionCard: React.FC<BackboneContributionCardProps> =
               <div style={{ marginBottom: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: 4 }}>
                   <span style={{ color: 'var(--text-dim)' }}>Synthetic Probability</span>
-                  <span className="font-mono" style={{ fontWeight: 700, color: isFake ? '#fb7185' : '#34d399' }}>
+                  <span className="font-mono" style={{ fontWeight: 700, color: isFake ? '#ff4e50' : '#00f5a0' }}>
                     {fakeProbPct}% ({comparison.verdict})
                   </span>
                 </div>
@@ -121,8 +121,9 @@ export const BackboneContributionCard: React.FC<BackboneContributionCardProps> =
                   <div style={{
                     width: `${fakeProbPct}%`,
                     height: '100%',
-                    backgroundColor: isFake ? '#f43f5e' : '#10b981',
+                    backgroundColor: isFake ? '#ff0844' : '#00f5a0',
                     borderRadius: 3,
+                    boxShadow: `0 0 10px ${isFake ? 'rgba(255, 8, 68, 0.4)' : 'rgba(0, 245, 160, 0.4)'}`,
                   }} />
                 </div>
               </div>
