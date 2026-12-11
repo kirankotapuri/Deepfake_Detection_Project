@@ -220,6 +220,21 @@ export default function Page() {
   const shown = useCount(conf * 100);
   const frame = res?.frames[cur];
 
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      try {
+        const saved = localStorage.getItem("df_forensic_cfg");
+        if (saved) setCfg(c => ({ ...c, ...JSON.parse(saved) }));
+      } catch { /* ignore storage errors */ }
+    });
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("df_forensic_cfg", JSON.stringify(cfg));
+    } catch { /* ignore storage errors */ }
+  }, [cfg]);
+
   useLayoutEffect(() => {
     const seg = segRef.current;
     if (!seg) return;
