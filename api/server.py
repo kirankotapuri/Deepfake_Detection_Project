@@ -146,14 +146,17 @@ def _compute_fft_spectrum(img: Image.Image) -> tuple[float, str]:
 
 def _generate_gradcam_url(
     pil_img: Image.Image,
-    resnet_ext: ResNetFeatureExtractor,
+    resnet_ext: nn.Module,
     resnet_clf: nn.Module,
 ) -> str | None:
     """Compute real GradCAM overlay on ResNet50's final conv block."""
     try:
-        # resnet_ext.backbone[-2] is layer4 (before AdaptiveAvgPool2d)
-        target_layer = resnet_ext.backbone[-2][-1]
-        wrapper = _ResNetGradCAMWrapper(resnet_ext, resnet_clf).eval()
+        backbone = getattr(resnet_ext, "backbone", None)
+        if backbone is None:
+            return None
+        layer4 = list(backbone.children())[-2]
+        target_layer = list(layer4.children())[-1]
+        wrapper = _ResNetGradCAMWrapper(resnet_ext, resnet_clf).eval()  # type: ignore[arg-type]
         tensor = get_eval_transform(224, "resnet")(pil_img).unsqueeze(0).to(DEVICE)
         with torch.enable_grad():
             heatmap = gradcam_resnet(wrapper, target_layer, tensor)
