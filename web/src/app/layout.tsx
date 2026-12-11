@@ -1,23 +1,18 @@
-import type { Metadata } from 'next';
-import '../styles/globals.css';
+import type { Metadata } from "next";
+import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import "../styles/globals.css";
+
+const disp = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-disp" });
+const body = Instrument_Sans({ subsets: ["latin"], variable: "--f-body" });
 
 export const metadata: Metadata = {
-  title: 'DeepfakeForensic AI — Multi-Backbone Video Generalization Detector',
-  description: 'Real-time deepfake video detection with multi-backbone models (ResNet50, CLIP, Weighted Fusion), GradCAM attention heatmaps, and diffusion robustness analysis.',
-  keywords: ['deepfake detection', 'cross-dataset generalization', 'CLIP', 'ResNet50', 'GradCAM', 'diffusion detection'],
-  authors: [{ name: 'SRM AP Research Team' }],
+  title: "DeepfakeForensic AI",
+  description: "Multi-backbone deepfake detection for videos and portraits",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      </head>
+    <html lang="en" className={`${disp.variable} ${body.variable}`}>
       <body>{children}</body>
     </html>
   );

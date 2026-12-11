@@ -55,6 +55,6 @@ export const DEFAULT_CONFIG = {
   samplingFps: 1, // sample 1 frame per second (matching Python pipeline)
   selectedBackbone: 'fusion' as BackboneType,
   sensitivityThreshold: 0.50,
-  pythonApiUrl: 'http://localhost:8000/predict',
+  pythonApiUrl: 'http://localhost:8000/analyze',
   usePythonApi: false,
 };

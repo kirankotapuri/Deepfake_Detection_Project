@@ -43,7 +43,7 @@ def get_normalization(backbone: str = "resnet") -> tuple[list[float], list[float
 class RandomJPEGCompression:
     """Apply random JPEG re-compression to simulate social-media/DFDC codec artifacts."""
 
-    def __init__(self, quality_range: tuple[int, int] = (45, 95), p: float = 0.3) -> None:
+    def __init__(self, quality_range: tuple[int, int] = (25, 95), p: float = 0.35) -> None:
         self.quality_range = quality_range
         self.p = p
 
@@ -55,6 +55,49 @@ class RandomJPEGCompression:
         img.save(buf, format="JPEG", quality=quality)
         buf.seek(0)
         return Image.open(buf).convert("RGB")
+
+
+class RandomDownscaleBlur:
+    """Simulate low-resolution video compression via downscale-then-upscale."""
+
+    def __init__(self, scale_range: tuple[float, float] = (0.45, 0.85), p: float = 0.3) -> None:
+        self.scale_range = scale_range
+        self.p = p
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        if random.random() >= self.p:
+            return img
+        w, h = img.size
+        s = random.uniform(*self.scale_range)
+        small = img.resize((max(32, int(w * s)), max(32, int(h * s))), Image.Resampling.BILINEAR)
+        return small.resize((w, h), Image.Resampling.BILINEAR)
+
+
+def create_self_blended_image(img: Image.Image, seed_img: Image.Image | None = None) -> Image.Image:
+    """
+    Create a Self-Blended Image (SBI) training sample by blending a color/blur-shifted
+    copy of the face into an oval central mask, simulating face-swap blending seams.
+    """
+    import numpy as np
+    from PIL import ImageDraw, ImageFilter
+
+    base = img.convert("RGB")
+    donor = (seed_img or base).convert("RGB").resize(base.size)
+    # Apply slight affine/color shift to donor so boundary seam is realistic
+    arr_b = np.asarray(base, dtype=np.float32)
+    arr_d = np.asarray(donor, dtype=np.float32)
+    shift = np.array([random.uniform(-14, 14), random.uniform(-10, 10), random.uniform(-14, 14)], dtype=np.float32)
+    arr_d = np.clip(arr_d + shift, 0, 255)
+
+    w, h = base.size
+    mask = Image.new("L", (w, h), 0)
+    draw = ImageDraw.Draw(mask)
+    draw.ellipse((int(w * 0.22), int(h * 0.16), int(w * 0.78), int(h * 0.86)), fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(radius=max(3, min(w, h) // 24)))
+    m = (np.asarray(mask, dtype=np.float32) / 255.0)[..., None]
+
+    blended = np.clip(arr_d * m + arr_b * (1.0 - m), 0, 255).astype(np.uint8)
+    return Image.fromarray(blended)
 
 
 def get_train_transform(
@@ -73,7 +116,8 @@ def get_train_transform(
         transforms.RandomGrayscale(p=0.05),
     ]
     if jpeg_aug:
-        ops.append(RandomJPEGCompression(quality_range=(45, 95), p=0.3))
+        ops.append(RandomDownscaleBlur(scale_range=(0.45, 0.85), p=0.3))
+        ops.append(RandomJPEGCompression(quality_range=(25, 95), p=0.35))
     ops.extend([
         transforms.ToTensor(),
         transforms.Normalize(mean=mean, std=std),
